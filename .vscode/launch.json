@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "OneSpace: API (debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "OneSpace: Build API",
+      "program": "${workspaceFolder}/api/src/OneSpace.Api/bin/Debug/net10.0/OneSpace.Api.dll",
+      "cwd": "${workspaceFolder}/api/src/OneSpace.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5256"
+      },
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    }
+  ]
+}

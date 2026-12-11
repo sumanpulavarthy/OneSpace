@@ -1,0 +1,72 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "OneSpace: Mongo",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/dev-up.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "OneSpace: Build API",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/api/src/OneSpace.Api", "-p:WarningsNotAsErrors=NU1903"],
+      "dependsOn": ["OneSpace: Mongo"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "OneSpace: API",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["run", "--project", "api/src/OneSpace.Api", "-p:WarningsNotAsErrors=NU1903"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "Database__ConnectionString": "mongodb://localhost:27018" }
+      },
+      "dependsOn": ["OneSpace: Mongo"],
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "onespace" },
+      "problemMatcher": {
+        "owner": "onespace-api",
+        "pattern": { "regexp": "^__never__$", "file": 1, "message": 1 },
+        "background": { "activesBegin": "Building\\.\\.\\.", "endsPattern": "Now listening on|build failed" }
+      }
+    },
+    {
+      "label": "OneSpace: UI",
+      "type": "shell",
+      "command": "npm",
+      "args": ["start", "--", "--port", "4201"],
+      "options": { "cwd": "${workspaceFolder}/ui" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "onespace" },
+      "problemMatcher": {
+        "owner": "onespace-ui",
+        "pattern": { "regexp": "^__never__$", "file": 1, "message": 1 },
+        "background": { "activesBegin": "Building|Initial chunk", "endsPattern": "Watching for file changes|ERROR" }
+      }
+    },
+    {
+      "label": "OneSpace: Dev tunnel",
+      "type": "shell",
+      "command": "devtunnel",
+      "args": ["host", "onespace-dev"],
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "onespace" },
+      "problemMatcher": {
+        "owner": "onespace-tunnel",
+        "pattern": { "regexp": "^__never__$", "file": 1, "message": 1 },
+        "background": { "activesBegin": "Hosting port", "endsPattern": "Ready to accept connections|[Ee]rror" }
+      }
+    },
+    {
+      "label": "Run OneSpace",
+      "dependsOn": ["OneSpace: API", "OneSpace: UI", "OneSpace: Dev tunnel"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

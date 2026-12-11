@@ -64,6 +64,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "allowedHosts": [".devtunnels.ms"]
+          },
           "configurations": {
             "production": {
               "buildTarget": "onespace-ui:build:production"
